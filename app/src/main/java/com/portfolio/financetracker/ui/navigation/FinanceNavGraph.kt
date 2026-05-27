@@ -134,7 +134,7 @@ fun FinanceNavGraph(
                 AddTransactionScreen(onNavigateBack = { navController.popBackStack() })
             }
 
-            // ── Charts ────────────────────────────────────────────────────────
+            // ── Charts (Reports) ──────────────────────────────────────────────
             composable(route = Screen.ChartsScreen.route) {
                 ChartsScreen(onNavigateBack = { navController.popBackStack() })
             }
@@ -149,10 +149,16 @@ fun FinanceNavGraph(
                 )
             }
 
-            // ── Monthly Goals ─────────────────────────────────────────────────
+            // ── Monthly Goals (Budget Planning & Alerts) ──────────────────────
             composable(route = Screen.MonthlyGoalsScreen.route) {
                 com.portfolio.financetracker.ui.settings.goals.MonthlyGoalsScreen(
-                    onNavigateBack = { navController.popBackStack() }
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToAddTransaction = {
+                        navController.navigate(Screen.AddEditTransactionScreen.route)
+                    },
+                    onNavigateToReports = {
+                        navController.navigate(Screen.ChartsScreen.route)
+                    }
                 )
             }
 

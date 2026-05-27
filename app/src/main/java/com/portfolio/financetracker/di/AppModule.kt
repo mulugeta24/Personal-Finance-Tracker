@@ -2,6 +2,7 @@ package com.portfolio.financetracker.di
 
 import android.app.Application
 import androidx.room.Room
+import com.google.ai.client.generativeai.GenerativeModel
 import com.portfolio.financetracker.data.local.FinanceDatabase
 import com.portfolio.financetracker.data.local.dao.*
 import com.portfolio.financetracker.data.repository.*
@@ -118,5 +119,14 @@ object AppModule {
     @Singleton
     fun provideAiRepository(api: GroqApi): AiRepository {
         return AiRepositoryImpl(api)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGeminiModel(): GenerativeModel {
+        return GenerativeModel(
+            modelName = "gemini-1.5-flash",
+            apiKey = "AIzaSyAeF4dUhzGr8XCvCBPFHjzGVYaRPvl1E4Y"
+        )
     }
 }

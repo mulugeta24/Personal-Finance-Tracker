@@ -21,22 +21,32 @@ class ChartsViewModel @Inject constructor(
     val state: StateFlow<ChartsState> = _state.asStateFlow()
 
     init {
-        getExpensesByCategory()
+        loadChartData()
     }
 
-    private fun getExpensesByCategory() {
+    private fun loadChartData() {
         transactionUseCases.getTransactions()
             .onEach { allTransactions ->
+                // Filter Expenses
                 val expenses = allTransactions.filter { it.type == TransactionType.EXPENSE }
                 val totalExpense = expenses.sumOf { it.amount }
-
-                val categoryMap = expenses
+                val categoryExpenses = expenses
                     .groupBy { it.category }
                     .mapValues { entry -> entry.value.sumOf { it.amount } }
 
-                _state.value = ChartsState(
-                    categoryExpenses = categoryMap,
-                    totalExpense = totalExpense
+                // Filter Income
+                val income = allTransactions.filter { it.type == TransactionType.INCOME }
+                val totalIncome = income.sumOf { it.amount }
+                val categoryIncome = income
+                    .groupBy { it.category }
+                    .mapValues { entry -> entry.value.sumOf { it.amount } }
+
+                _state.value = _state.value.copy(
+                    categoryExpenses = categoryExpenses,
+                    totalExpense = totalExpense,
+                    categoryIncome = categoryIncome,
+                    totalIncome = totalIncome,
+                    isLoading = false
                 )
             }
             .launchIn(viewModelScope)

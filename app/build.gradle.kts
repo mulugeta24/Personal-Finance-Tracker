@@ -4,7 +4,6 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlinSerialization)
-    id("com.google.gms.google-services")
 }
 
 android {
@@ -47,7 +46,7 @@ dependencies {
     // Room
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
-    implementation(libs.room.paging) // Required for PagingSource in DAO
+    implementation(libs.room.paging)
     ksp(libs.room.compiler)
 
     // Hilt
@@ -58,16 +57,17 @@ dependencies {
     // WorkManager & Hilt Integration
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)
-    ksp(libs.androidx.hilt.compiler) // Essential for HiltWorkerFactory generation
+    ksp(libs.androidx.hilt.compiler)
 
     // Paging 3
     implementation(libs.paging.runtime)
     implementation(libs.paging.compose)
 
-    // Other libraries...
+    // Firebase (Optional - currently using local auth)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.analytics)
+
     implementation(libs.coil.compose)
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.kotlin.serialization)
@@ -75,6 +75,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.datastore.preferences)
+    
+    // Gemini AI
+    implementation(libs.google.generative.ai)
 
     debugImplementation(libs.androidx.ui.tooling)
 }

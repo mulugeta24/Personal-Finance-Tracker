@@ -1,15 +1,24 @@
 package com.portfolio.financetracker.data.repository
 
-import com.portfolio.financetracker.data.remote.groq.*
+import com.google.ai.client.generativeai.GenerativeModel
+import com.google.ai.client.generativeai.type.content
+import com.portfolio.financetracker.data.remote.groq.AiInsightResponse
+import com.portfolio.financetracker.data.remote.groq.GroqApi
+import com.portfolio.financetracker.data.remote.groq.GroqMessage
 import com.portfolio.financetracker.domain.repository.AiRepository
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 class AiRepositoryImpl @Inject constructor(
-    private val api: GroqApi
+    private val groqApi: GroqApi // Keep for backwards compatibility if needed
 ) : AiRepository {
 
-    private val apiKey = "Bearer YOUR_GROQ_API_KEY"
+    private val geminiApiKey = "AlzaSyAeF4dUhzGr8XCvCBPFHjzGVYaRPvl1E4Y"
+    
+    private val generativeModel = GenerativeModel(
+        modelName = "gemini-1.5-flash",
+        apiKey = geminiApiKey
+    )
     
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -39,28 +48,26 @@ class AiRepositoryImpl @Inject constructor(
             Be concise, human-friendly, and avoid technical jargon. Use ETB as currency.
         """.trimIndent()
 
-        val request = GroqRequest(
-            model = "llama-3.3-70b-versatile",
-            messages = listOf(
-                GroqMessage(role = "system", content = "You are a helpful financial advisor."),
-                GroqMessage(role = "user", content = prompt)
-            ),
-            response_format = GroqResponseFormat(type = "json_object")
-        )
-
-        val response = api.getChatCompletion(apiKey, request)
-        val content = response.choices.firstOrNull()?.message?.content ?: throw Exception("Empty AI response")
+        val response = generativeModel.generateContent(prompt)
+        val content = response.text ?: throw Exception("Empty AI response")
         
-        return json.decodeFromString<AiInsightResponse>(content)
+        // Clean markdown if present
+        val cleanJson = content.substringAfter("```json").substringBeforeLast("```").trim()
+        val finalJson = if (cleanJson.isEmpty()) content.trim() else cleanJson
+        
+        return json.decodeFromString<AiInsightResponse>(finalJson)
     }
 
     override suspend fun getChatResponse(messages: List<GroqMessage>): String {
-        val request = GroqRequest(
-            model = "llama-3.3-70b-versatile",
-            messages = messages
-        )
-
-        val response = api.getChatCompletion(apiKey, request)
-        return response.choices.firstOrNull()?.message?.content ?: throw Exception("Empty AI response")
+        val chat = generativeModel.startChat()
+        
+        // Convert history if needed, but for simplicity just sending the last prompt with context
+        val lastUserMessage = messages.lastOrNull { it.role == "user" }?.content ?: "Hello"
+        val systemInstruction = messages.firstOrNull { it.role == "system" }?.content ?: ""
+        
+        val fullPrompt = "$systemInstruction\n\nUser Question: $lastUserMessage"
+        
+        val response = generativeModel.generateContent(fullPrompt)
+        return response.text ?: "I'm sorry, I couldn't generate a response."
     }
 }
